@@ -1,0 +1,29 @@
+services:
+  postgres:
+    image: postgres:17
+    environment:
+      POSTGRES_USER: calcuser
+      POSTGRES_PASSWORD: calcpass
+      POSTGRES_DB: calculatordb
+    ports:
+      - "5432:5432"
+    volumes:
+      - ./init.sql:/docker-entrypoint-initdb.d/init.sql
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U calcuser -d calculatordb"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  calculator:
+    build:
+      context: ./test
+    depends_on:
+      postgres:
+        condition: service_healthy
+    stdin_open: true   # keeps stdin open so Console.ReadLine() works
+    tty: true
+
+volumes:
+  pgdata:

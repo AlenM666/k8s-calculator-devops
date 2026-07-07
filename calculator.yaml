@@ -1,0 +1,22 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: calculator
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: calculator
+  template:
+    metadata:
+      labels:
+        app: calculator
+    spec:
+      containers:
+        - name: calculator
+          image: test-calculator:local
+          imagePullPolicy: Never
+          command: ["sleep", "infinity"]
+          envFrom:
+            - secretRef:
+                name: postgres-secret
